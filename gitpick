@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+
+# Resolve the app next to this script without changing the caller's working directory.
+root="$(/usr/bin/dirname "$(/usr/bin/readlink -f "$0")")"
+cli="$root/GitPick.app/Contents/Helpers/gitpick"
+if [[ ! -x "$cli" ]]; then
+    echo "未找到 GitPick 命令行工具，请先运行 $root/build.sh" >&2
+    exit 1
+fi
+exec "$cli" "$@"

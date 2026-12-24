@@ -1,0 +1,7 @@
+.DS_Store
+.build/
+GitPick.app/
+*.zip
+
+# Local notes that are not part of the published project
+docs/GitPick-同类项目分析与融合建议.md
