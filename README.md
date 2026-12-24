@@ -32,13 +32,25 @@ GitPick 不创建提交，不执行推送，不修改远程地址，也不更改
 ## 系统要求
 
 - macOS 14 或更高版本
-- Apple 芯片。构建脚本按当前架构编译，Intel 机型未经验证
-- Xcode Command Line Tools，提供 `swiftc` 和 `/usr/bin/git`
+- Apple 芯片。发布包只提供 arm64 版本。构建脚本按当前架构编译，Intel 机型未经验证
+- Xcode Command Line Tools，提供 `/usr/bin/git`，从源码构建时还提供 `swiftc`
 - 使用 HTTPS 托管时，系统 Git 需要支持 `http.proactiveAuth` 和 `credential.interactive`
 
-## 从源码构建
+## 安装
 
-目前没有预编译的发布包。
+1. 从 [Releases](https://github.com/0xheks/GitPick/releases/latest) 下载 `GitPick-<版本>-macOS-arm64.zip` 并解压。
+2. **先把 `GitPick.app` 拖到「应用程序」文件夹，再打开。** 直接在下载目录打开时，macOS 可能从临时位置运行应用，仓库里记录的凭据助手路径之后会失效。
+3. 应用使用本地临时签名，没有经过 Apple 公证，首次打开会被拦截。确认下载来源后，到「系统设置 → 隐私与安全性」点「仍要打开」。
+
+如果之后系统仍拦截应用内的 `gitpick` 或 `git-credential-gitpick`，可以移除下载隔离标记：
+
+```sh
+xattr -dr com.apple.quarantine /Applications/GitPick.app
+```
+
+发布页附有 SHA-256 校验值，可以用 `shasum -a 256 <文件>` 核对。不希望运行未公证的应用时，请从源码构建。
+
+## 从源码构建
 
 ```sh
 git clone https://github.com/0xheks/GitPick.git
@@ -63,7 +75,13 @@ open GitPick.app
 
 ## 命令行
 
-项目根目录的 `gitpick` 脚本调用应用内置的命令行工具，和窗口共用同一份资料库。
+命令行工具在应用包内，和窗口共用同一份资料库。使用发布包时，把它所在的目录加入 `PATH`：
+
+```sh
+export PATH="/Applications/GitPick.app/Contents/Helpers:$PATH"
+```
+
+从源码构建时，也可以使用项目根目录的 `gitpick` 脚本：
 
 ```sh
 export PATH="$PWD:$PATH"       # 在 GitPick 项目目录执行
